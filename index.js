@@ -1,8 +1,10 @@
-import { registerRootComponent } from 'expo';
+/* eslint-disable @typescript-eslint/no-require-imports */
+// Giriş faylı: arxa fon işləri expo-router `_layout`-dan ƏVVƏL qeydə alınmalıdır.
+// Tətbiq bağlı ikən push və ya arxa fon lokasiya tapşırığı Android-də JS-i ekransız (headless) işə salır
+// və `_layout`-u yükləmir.
+const { registerBackgroundHandler } = require('./src/push/push');
 
-import App from './App';
+require('./src/tracking/trackingTask');
+registerBackgroundHandler();
 
-// registerRootComponent calls AppRegistry.registerComponent('main', () => App);
-// It also ensures that whether you load the app in Expo Go or in a native build,
-// the environment is set up appropriately
-registerRootComponent(App);
+require('expo-router/entry');
