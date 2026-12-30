@@ -11,6 +11,14 @@ export type PermissionStep = (typeof ALL_STEPS)[number];
 /** Batareya addımı yalnız Android-də var */
 export const STEPS: readonly PermissionStep[] = ALL_STEPS.filter((key) => key !== 'battery' || BATTERY_SUPPORTED);
 
+export const STEP_TITLES: Record<PermissionStep, string> = {
+  gps: 'GPS (lokasiya xidməti)',
+  foreground: 'Lokasiya icazəsi',
+  background: 'Arxa fonda lokasiya',
+  battery: 'Batareya məhdudiyyətsiz',
+  notifications: 'Bildirişlər',
+};
+
 export interface StepStatus {
   granted: boolean;
   canAskAgain: boolean;
@@ -62,12 +70,30 @@ export async function checkPermissions(): Promise<PermissionStatus> {
   };
 }
 
-export function allGranted(status: PermissionStatus | null): boolean {
-  return !!status && STEPS.every((key) => status[key].granted);
+/** Lokasiya icazələrinin ikisi də verilib (GPS-in açıq olması buraya daxil deyil) */
+export function locationGranted(status: PermissionStatus): boolean {
+  return status.foreground.granted && status.background.granted;
 }
 
 export function openAppSettings(): Promise<void> {
   return Linking.openSettings();
+}
+
+/** Android-in ümumi lokasiya ayarı. Açılmadısa false */
+async function openLocationSettings(): Promise<boolean> {
+  if (Platform.OS !== 'android') return false;
+  try {
+    await Linking.sendIntent('android.settings.LOCATION_SOURCE_SETTINGS');
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+/** Tətbiq verilmiş icazəni geri götürə bilmir: onun söndürüldüyü sistem ayarını açır */
+export async function openDisableSettings(step: PermissionStep): Promise<void> {
+  if (step === 'gps' && (await openLocationSettings())) return;
+  await openAppSettings();
 }
 
 async function enableGps(): Promise<void> {
@@ -77,12 +103,8 @@ async function enableGps(): Promise<void> {
       await Location.enableNetworkProviderAsync();
       return;
     } catch {
-      try {
-        await Linking.sendIntent('android.settings.LOCATION_SOURCE_SETTINGS');
-        return;
-      } catch {
-        // aşağıda ümumi ayarlar açılır
-      }
+      if (await openLocationSettings()) return;
+      // aşağıda ümumi ayarlar açılır
     }
   }
   // iOS lokasiya xidmətləri səhifəsinə birbaşa keçid vermir, tətbiq ayarları açılır.

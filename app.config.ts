@@ -25,6 +25,7 @@ const installed = (mod: string) => {
  *  - Production build-də HTTP (cleartext) trafik bağlıdır, dev/preview-da LAN API üçün açıqdır.
  *  - Production build üçün EXPO_PUBLIC_API_URL (https), real paket adı və google-services.json mütləqdir:
  *    yoxdursa build başlamadan xəta verir.
+ *  - Android preview / production build üçün GOOGLE_MAPS_API_KEY mütləqdir (xəritə və ünvan axtarışı).
  *  - Firebase (push) plugin-ləri yalnız Google faylı mövcud olanda əlavə olunur.
  *    EAS-də fayllar `eas env` / secret file dəyişənləri ilə verilir: GOOGLE_SERVICES_JSON, GOOGLE_SERVICE_INFO_PLIST.
  */
@@ -58,6 +59,16 @@ export default ({ config }: ConfigContext): ExpoConfig => {
     }
   }
 
+  // Tək Google açarı: Android-də xəritə üçün native build-ə yazılır (iOS-da Apple Maps açarsız işləyir),
+  // ünvan axtarışı (Places, Geocoding) isə onu JS-dən istifadə edir
+  const mapsKey = (process.env.GOOGLE_MAPS_API_KEY ?? '').trim();
+  if (!mapsKey && process.env.EAS_BUILD_PLATFORM !== 'ios') {
+    if (isProduction || process.env.EAS_BUILD_PROFILE === 'preview') {
+      throw new Error('Android build üçün GOOGLE_MAPS_API_KEY təyin olunmalıdır (eas env), yoxsa xəritə açılmır.');
+    }
+    console.warn('[config] GOOGLE_MAPS_API_KEY təyin olunmayıb: Android-də xəritə əvəzinə link göstəriləcək, ünvan axtarışı işləməyəcək');
+  }
+
   const firebase = (hasAndroid || hasIos) && installed('@react-native-firebase/app');
 
   const plugins: Plugin[] = (config.plugins ?? []).map((p): Plugin => {
@@ -81,11 +92,9 @@ export default ({ config }: ConfigContext): ExpoConfig => {
     plugins.push('./plugins/withFcmDefaultChannel');
   }
 
-  // Moderator/direktor xəritəsi: Android-də Google Maps açarı native build-ə yazılır (açarsız xəritə tətbiqi çökdürür,
-  // ona görə açar yoxdursa tətbiq xəritə əvəzinə link göstərir). iOS-da Apple Maps açarsız işləyir.
-  const mapsKey = (process.env.GOOGLE_MAPS_API_KEY ?? '').trim();
-  // Ünvan axtarışı (Places, Geocoding) JS-dən çağırılır. Ayrıca açar verilməzsə xəritə açarı istifadə olunur.
-  const placesKey = (process.env.GOOGLE_PLACES_API_KEY ?? '').trim() || mapsKey;
+  plugins.push('./plugins/withMonitoringTool');
+
+  // Açarsız xəritə tətbiqi çökdürür, ona görə açar yoxdursa tətbiq xəritə əvəzinə link göstərir
   if (mapsKey) plugins.push(['react-native-maps', { androidGoogleMapsApiKey: mapsKey }]);
 
   return {
@@ -94,6 +103,6 @@ export default ({ config }: ConfigContext): ExpoConfig => {
     ios: { ...config.ios, ...(hasIos ? { googleServicesFile: iosFile } : {}) },
     plugins,
     // Profildə push vəziyyəti yalnız dev/preview build-də göstərilir
-    extra: { ...config.extra, showPushStatus: !isProduction, hasGoogleMapsKey: !!mapsKey, googlePlacesKey: placesKey },
+    extra: { ...config.extra, showPushStatus: !isProduction, hasGoogleMapsKey: !!mapsKey, googlePlacesKey: mapsKey },
   } as ExpoConfig;
 };

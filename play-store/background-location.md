@@ -107,7 +107,7 @@ Məlumat necə istifadə olunur: tətbiq enlik, uzunluq və status (alındı, al
 | 21–24 | Əsas ekran, sonra kilidli ekran | Tətbiqi son tətbiqlərdən silin, telefonu kilidləyin | The app is closed and the phone is locked. |
 | 24–30 | İkinci telefon: "Canlı" ekranı, xəritədə nöqtə | "Canlı lokasiyanı indi istə" → "Canlı lokasiya alındı və xəritədə göstərilir." | The manager still receives the employee's location. |
 
-18-ci saniyədən əvvəl "Batareya məhdudiyyəti" addımı da var: onu çəkin, montajda qısaldın. Sistem yazıları telefonun dilinə görə dəyişir. Cavab gözləmə hissəsini kəsirsinizsə, altyazıda "time cut" yazın.
+18-ci saniyədən əvvəl "Batareya məhdudiyyətsiz" addımı da var: onu çəkin, montajda qısaldın. Sistem yazıları telefonun dilinə görə dəyişir. Cavab gözləmə hissəsini kəsirsinizsə, altyazıda "time cut" yazın.
 
 ### Əlavə kadrlar (60 saniyəyə qədər)
 
@@ -115,7 +115,7 @@ Məlumat necə istifadə olunur: tətbiq enlik, uzunluq və status (alındı, al
 |---|---|---|
 | +8 s | Qrup detalı: "Dövr", "İş saatları", "Lokasiya intervalı" | The employee can see the assignment period, working hours and interval. |
 | +10 s | Rəhbərdə "Marşrut": tətbiq bağlı ikən gələn nöqtələrin vaxtı | Points sent while the app was closed. |
-| +7 s | İmtina axını: "İndi yox" (**kodda hələ yoxdur**, problem 3) | The user can decline. |
+| +7 s | İmtina axını: "İndi yox" (kodda yalnız batareya addımında var, lokasiya üçün yoxdur, problem 3) | The user can decline. |
 
 4-cü bölmədəki mətn tətbiqə əlavə olunandan sonra çəkin: videodakı izahat göndərdiyiniz build-dəki ilə eyni olmalıdır.
 
@@ -159,7 +159,7 @@ Eyni məlumat Play səhifəsinin təsvirində də olmalıdır [1]:
 
 İcazə: `REQUEST_IGNORE_BATTERY_OPTIMIZATIONS`. Android 11+ üçün ayrıca Play forması tapmadım; bu mətni App access qeydlərində və ya rəyçi sual verəndə istifadə edin.
 
-**Kodda necə işləyir:** "Batareya məhdudiyyəti" kartı lokasiya icazələrindən sonra gəlir. "Məhdudiyyəti götür" düyməsi Android-in sistem pəncərəsini açır, pəncərə yoxdursa tətbiq ayarlarını (`battery.ts`, `GpsWatchModule.kt`). Hazırda addım **məcburidir**: iş saatında icazə verilməyincə tətbiqin ekranları açılmır. İzləmənin özü isə bu icazəni gözləmir (`PermissionGate.tsx`, `canTrack`).
+**Kodda necə işləyir:** "Batareya məhdudiyyətsiz" kartı lokasiya icazələrindən sonra gəlir. "Məhdudiyyəti götür" düyməsi Android-in sistem pəncərəsini açır, pəncərə yoxdursa tətbiq ayarlarını (`battery.ts`, `GpsWatchModule.kt`). Addım **könüllüdür** (30.12.2026): "İndi yox" seçən işçi tətbiqə girir və bir daha soruşulmur, sonra profildəki "İcazələr" siyahısından aça bilər (`PermissionGate.tsx`, `batterySkip.ts`).
 
 **EN**
 
@@ -185,8 +185,8 @@ Doze və App Standby telefon boş dayananda şəbəkəni məhdudlaşdırır və 
 
 | | Üstünlük | Mənfi cəhət |
 |---|---|---|
-| **Məcburi qalsın** (indiki) | Nöqtələrin kəsilmə ehtimalı azdır, bütün işçilərdə eyni işləyir | İmtina edən işçi tətbiqə girə bilmir, rəyçi bunu məcburetmə saya bilər |
-| **Könüllü olsun** ("İndi yox") | İmtina yolu yaranır, Google tövsiyəsinə yaxındır [2] | İmtina edənlərdə nöqtələr gecikə və ya itə bilər; rəhbərə bunun səbəbi görünməz |
+| **Məcburi qalsın** (əvvəlki) | Nöqtələrin kəsilmə ehtimalı azdır, bütün işçilərdə eyni işləyir | İmtina edən işçi tətbiqə girə bilmir, rəyçi bunu məcburetmə saya bilər |
+| **Könüllü olsun** ("İndi yox", indiki) | İmtina yolu yaranır, Google tövsiyəsinə yaxındır [2] | İmtina edənlərdə nöqtələr gecikə və ya itə bilər; rəhbərə bunun səbəbi görünməz |
 
 Könüllü etmək riski azaldır, amma tam aradan qaldırmır: manifestdə icazə və birbaşa sorğu qaldıqca Play qaydası tətbiq olunur. Tam aradan qaldırmaq üçün icazəni silib istifadəçini yalnız ümumi batareya ayarlarına yönləndirmək lazımdır.
 

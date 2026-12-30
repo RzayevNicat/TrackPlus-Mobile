@@ -8,6 +8,7 @@ import { useMyGroupsQuery } from '@/api/groupQueries';
 import type { GroupListItem } from '@/api/questions';
 import { ActiveGroupCard } from '@/components/groups/ActiveGroupCard';
 import { InactiveGroupsTable } from '@/components/groups/InactiveGroupsTable';
+import { LocationOffBanner } from '@/components/LocationOffBanner';
 import { BrandMark, Button } from '@/components/ui';
 import { radius, spacing } from '@/theme/colors';
 import { useTheme } from '@/theme/useTheme';
@@ -66,6 +67,7 @@ export default function GroupsScreen() {
             );
           })}
         </View>
+        <LocationOffBanner />
         {offShift && (
           <Text style={[styles.offShift, { color: theme.textMuted }]}>
             İş saatından kənardasınız{nextShiftMs !== null ? `, növbəti: ${formatNextStart(nextShiftMs)}` : ''}

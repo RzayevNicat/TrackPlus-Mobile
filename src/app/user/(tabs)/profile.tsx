@@ -5,9 +5,9 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { useLogoutMutation } from '@/api/queries';
 import { useAuth } from '@/auth/AuthContext';
+import { PermissionList } from '@/components/PermissionList';
 import { SettingsRow, SettingsSection } from '@/components/SettingsRow';
 import { Button, confirmAction, useToast } from '@/components/ui';
-import { SHOW_PUSH_STATUS, usePushStatus } from '@/push/pushStatus';
 import { radius, spacing } from '@/theme/colors';
 import { useTheme } from '@/theme/useTheme';
 
@@ -17,7 +17,6 @@ export default function ProfileScreen() {
   const toast = useToast();
   const { user } = useAuth();
   const logout = useLogoutMutation();
-  const push = usePushStatus();
 
   const displayName = user?.name || user?.email?.split('@')[0] || 'İstifadəçi';
   const initial = displayName.trim().charAt(0).toUpperCase();
@@ -72,26 +71,11 @@ export default function ProfileScreen() {
           ))}
         </View>
 
+        <PermissionList />
+
         <SettingsSection>
           <SettingsRow icon="settings-outline" label="Ayarlar" onPress={() => router.push('/settings')} />
         </SettingsSection>
-
-        {SHOW_PUSH_STATUS && (
-          <View style={[styles.card, styles.diagnostics, { backgroundColor: theme.surface, borderColor: theme.border }]}>
-            <Text style={[styles.diagTitle, { color: theme.text }]}>Push vəziyyəti (yalnız test build)</Text>
-            {[
-              ['Firebase', push.firebase],
-              ['Bildiriş icazəsi', push.permission],
-              ['FCM token', push.token],
-              ['Serverə göndərilmə', push.server],
-              ['Son push (tətbiq açıq ikən)', push.lastPush],
-            ].map(([label, value]) => (
-              <Text key={label} style={[styles.diagText, { color: theme.textMuted }]}>
-                {label}: <Text style={{ color: theme.text }}>{value}</Text>
-              </Text>
-            ))}
-          </View>
-        )}
 
         <View style={styles.actions}>
           <Button title="Şifrəni dəyiş" variant="secondary" onPress={() => router.push('/change-password')} />
@@ -115,8 +99,5 @@ const styles = StyleSheet.create({
   infoRow: { flexDirection: 'row', alignItems: 'center', gap: spacing.md, padding: spacing.lg },
   infoLabel: { fontSize: 14, width: 64 },
   infoValue: { flex: 1, fontSize: 15, fontWeight: '600', textAlign: 'right' },
-  diagnostics: { padding: spacing.lg, gap: spacing.xs },
-  diagTitle: { fontSize: 15, fontWeight: '700' },
-  diagText: { fontSize: 13 },
   actions: { gap: spacing.md },
 });

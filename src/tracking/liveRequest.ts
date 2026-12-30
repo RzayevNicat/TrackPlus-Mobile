@@ -81,8 +81,10 @@ export const handleLiveRequest = async (data: PushData): Promise<void> => {
         return;
       }
     }
-    if ((await currentPhase()) === 'offShift') {
-      note('iş saatı xaricində, göndərilmədi');
+    // Lokasiya yalnız qrup aktiv olanda oxunur: qrup bitibsə, başlamayıbsa və ya iş saatı deyilsə GPS-ə toxunulmur
+    const phase = await currentPhase();
+    if (phase !== 'active') {
+      note(phase === 'offShift' ? 'iş saatı xaricində, göndərilmədi' : 'aktiv qrup yoxdur, göndərilmədi');
       return;
     }
     const gpsOn = await Location.hasServicesEnabledAsync();
